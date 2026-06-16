@@ -21,11 +21,14 @@ settings (DB URL, etc.) are read from environment variables via a Pydantic
 ## Start the dev server
 
 ```bash
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload --port 8001
 ```
 
-- Serves at `http://127.0.0.1:8000`
-- Interactive docs at `http://127.0.0.1:8000/docs` (Swagger) and `/redoc`
+- Port 8000 is often already taken on this machine (e.g. a Frappe bench
+  listens there) — default to `8001` unless told otherwise, and check
+  `ss -ltnp | grep :PORT` before assuming a bind failure means a crash.
+- Serves at `http://127.0.0.1:8001`
+- Interactive docs at `http://127.0.0.1:8001/docs` (Swagger) and `/redoc`
 - Run this with `run_in_background: true` (Bash tool) so it doesn't block —
   the server stays up until killed. Check the background output for the
   "Application startup complete" line before treating it as ready, and watch
@@ -37,23 +40,23 @@ Once the server is up, use `curl` against `/todos`:
 
 ```bash
 # create
-curl -s -X POST http://127.0.0.1:8000/todos \
+curl -s -X POST http://127.0.0.1:8001/todos \
   -H "Content-Type: application/json" \
   -d '{"title": "Buy milk"}'
 
 # list (supports ?completed=&skip=&limit=)
-curl -s http://127.0.0.1:8000/todos
+curl -s http://127.0.0.1:8001/todos
 
 # get one
-curl -s http://127.0.0.1:8000/todos/1
+curl -s http://127.0.0.1:8001/todos/1
 
 # partial update
-curl -s -X PATCH http://127.0.0.1:8000/todos/1 \
+curl -s -X PATCH http://127.0.0.1:8001/todos/1 \
   -H "Content-Type: application/json" \
   -d '{"completed": true}'
 
 # delete
-curl -s -X DELETE http://127.0.0.1:8000/todos/1 -o /dev/null -w '%{http_code}\n'
+curl -s -X DELETE http://127.0.0.1:8001/todos/1 -o /dev/null -w '%{http_code}\n'
 ```
 
 Expect `201` on create, `404` + `{"detail": "..."}` for missing ids, `422`

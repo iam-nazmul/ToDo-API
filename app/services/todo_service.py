@@ -30,12 +30,7 @@ class TodoService:
         return await self._repository.list(completed=completed, skip=skip, limit=limit)
 
     async def replace_todo(self, todo_id: int, data: TodoUpdate) -> Todo | None:
-        """Full replace (PUT): apply every field from the payload.
-
-        ``title`` is required on the model, so if it's omitted from a "full
-        replace" body we keep the existing title rather than violating the
-        not-null constraint.
-        """
+        """Full replace (PUT). Keeps the existing title if omitted — it's non-null on the model."""
         todo = await self._repository.get(todo_id)
         if todo is None:
             return None

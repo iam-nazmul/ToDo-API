@@ -2,6 +2,28 @@
 
 Basic CRUD (Create, Read, Update, Delete) Todo API built with FastAPI.
 
+## Architecture
+
+```
+Client (HTTP, JSON)
+      │  TodoCreate / TodoUpdate          ▲  TodoRead
+      ▼                                   │
+app/api/todos.py          routes: parse → call service → return
+      │  TodoCreate / TodoUpdate          ▲  Todo (ORM)
+      ▼                                   │
+app/services/todo_service.py    business logic only
+      │  Todo (ORM) + dict of changes     ▲  Todo (ORM)
+      ▼                                   │
+app/repositories/todo_repository.py    DB queries only
+      │                                   ▲
+      ▼                                   │
+app/db/session.py (AsyncSession)  ──  SQLite (todos.db)
+```
+
+One-way dependency chain: routes → service → repository → DB session.
+Nothing skips a layer (routes never import a repository or the ORM model;
+services never import `AsyncSession`).
+
 ## Tech stack
 
 - **Python** 3.12+
@@ -80,6 +102,14 @@ and return `422` — don't write custom validation-error handling.
   in `repositories/`.
 - Settings (DB URL, etc.) come from environment variables via a Pydantic
   `BaseSettings` class, not hardcoded.
+- Code comments are minimal — explain *why*, not *what*; don't restate what
+  the next line already says. Skip comments on self-evident code.
+- When a method overrides/extends behavior from a parent class
+  (`DeclarativeBase`, `BaseModel`, etc.), reference the parent method in the
+  docstring instead of re-explaining its behavior.
+- Each `app/<module>/` package has its own `README.md` for developers/agents
+  working in that module; the root `README.md` is for users of the running
+  API, not contributors.
 
 ## Commands
 
@@ -91,6 +121,10 @@ uv run pytest -k test_create_todo -v      # run a single test
 ```
 
 Interactive API docs are auto-served at `/docs` (Swagger UI) and `/redoc`.
+
+Port 8000 may already be taken by another local service (e.g. a Frappe
+bench on this machine runs there) — pass `--port` to use a different one:
+`uv run uvicorn app.main:app --reload --port 8001`.
 
 ## Testing
 
